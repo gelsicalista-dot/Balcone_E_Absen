@@ -28,15 +28,25 @@ const CONFIG = {
  * Entrypoint GET untuk merender antarmuka web
  */
 function doGet(e) {
+  const mode = (e && e.parameter && e.parameter.mode) ? String(e.parameter.mode).trim().toLowerCase() : '';
+  const tab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab).trim().toLowerCase() : '';
+  const portalView = (mode === 'portal_view');
+  const initialTab = (tab === 'kpi' || portalView) ? 'kpi' : 'dashboard';
+  const pageTitle = portalView
+    ? 'THE BALCONE SUITES & RESORT - Penilaian KPI & Resume Kehadiran (Read-Only)'
+    : 'THE BALCONE SUITES & RESORT - HR & Payroll System';
+
   try {
-    return HtmlService.createHtmlOutputFromFile('index')
-      .setTitle('THE BALCONE SUITES & RESORT - HR & Payroll System')
+    const template = HtmlService.createTemplateFromFile('index');
+    template.portalView = portalView;
+    template.initialTab = initialTab;
+    return template.evaluate()
+      .setTitle(pageTitle)
       .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   } catch (err) {
-    return HtmlService.createTemplateFromFile('index')
-      .evaluate()
-      .setTitle('THE BALCONE SUITES & RESORT - HR & Payroll System')
+    return HtmlService.createHtmlOutputFromFile('index')
+      .setTitle(pageTitle)
       .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
